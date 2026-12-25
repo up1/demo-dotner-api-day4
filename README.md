@@ -32,6 +32,13 @@ dotnet run --project api
 
 The API listens on <http://localhost:5080>. Keep this terminal open.
 
+On Linux, Prometheus in Docker cannot reach an API that listens only on `localhost`. Use this command
+instead, which also opens the API to your network:
+
+```sh
+dotnet run --project api --urls http://0.0.0.0:5080
+```
+
 ### 3. Start the desktop app
 
 In a second terminal:
@@ -74,6 +81,21 @@ If your database was created before the parcel table existed, add the table once
 ```sh
 docker compose -f api/docker-compose.yml exec -T db psql -U demo -d demo -v ON_ERROR_STOP=1 -1 < api/db/parcel.sql
 ```
+
+### 5. See the metrics
+
+1. Log in and search in the desktop app, or [use curl](#try-the-api-without-the-desktop-app), to create some requests.
+   Try a wrong password too, to create a failure.
+2. Open <http://localhost:9090/targets> and check that `api` is **UP**. If it is **DOWN**, check that the API
+   from step 2 is running.
+3. Open Grafana at <http://localhost:3000> and log in with `admin` / `admin`. You can skip the password change.
+4. Go to **Explore**, select the **Prometheus** data source, switch the query editor to **Code** and run:
+
+   ```promql
+   sum by (endpoint, status, result) (api_request_duration_seconds_count)
+   ```
+
+You should see one line for each endpoint and status. More queries are in [Metrics](#metrics).
 
 ## Try the API without the desktop app
 
