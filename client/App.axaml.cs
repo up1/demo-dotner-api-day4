@@ -26,7 +26,7 @@ public partial class App : Application
 
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(new AuthClient(http), new SampleParcelSearch()),
+                DataContext = new MainViewModel(new AuthClient(http), new ParcelSearchClient(http)),
             };
         }
 

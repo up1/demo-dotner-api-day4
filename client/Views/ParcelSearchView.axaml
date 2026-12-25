@@ -127,6 +127,16 @@
           </Grid>
         </Border>
 
+        <Border Classes="banner error"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon Data="{StaticResource ErrorIcon}" />
+            <TextBlock x:Name="ErrorText" Grid.Column="1" Classes="body-sm"
+                       Text="{Binding ErrorMessage}"
+                       AutomationProperties.LiveSetting="Assertive" />
+          </Grid>
+        </Border>
+
         <!-- Results -->
         <Border CornerRadius="4" ClipToBounds="True"
                 Background="{StaticResource SurfaceContainerLowestBrush}"
@@ -188,7 +198,7 @@
                                      Text="{Binding AreaSqm, Converter={x:Static views:ParcelFormat.Area}}" />
                           <TextBlock Grid.Column="6" Classes="body-md" Text="{Binding Owner}" />
                           <TextBlock Grid.Column="7" Classes="body-sm muted" HorizontalAlignment="Right"
-                                     Text="{Binding Updated, Converter={x:Static views:ParcelFormat.Date}}" />
+                                     Text="{Binding Updated}" />
                         </Grid>
                       </Border>
                     </DataTemplate>
@@ -196,6 +206,18 @@
                 </ItemsControl>
               </StackPanel>
             </ScrollViewer>
+
+            <!-- Before the first search -->
+            <Border x:Name="PromptState" IsVisible="{Binding IsPromptVisible}" Padding="24,40"
+                    BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <PathIcon Data="{StaticResource SearchIcon}" Width="24" Height="24"
+                          Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                <TextBlock Classes="title-md" Text="Search the parcel registry" HorizontalAlignment="Center" />
+                <TextBlock Classes="body-sm muted" TextAlignment="Center" MaxWidth="480"
+                           Text="Enter a parcel number and a cadastre map number. Part of each number is enough, for example P-204 and CM-14." />
+              </StackPanel>
+            </Border>
 
             <!-- Empty state -->
             <Border x:Name="EmptyState" IsVisible="{Binding IsEmpty}" Padding="24,40"
@@ -205,7 +227,7 @@
                           Foreground="{StaticResource OnSurfaceVariantBrush}" />
                 <TextBlock Classes="title-md" Text="No matching parcels found" HorizontalAlignment="Center" />
                 <TextBlock Classes="body-sm muted" TextAlignment="Center" MaxWidth="480"
-                           Text="Adjust your parcel_no or cadastremap_no query, or clear all filters to view the full registry." />
+                           Text="Adjust your parcel_no or cadastremap_no query, or reset the search to start again." />
                 <Button Classes="secondary small" Content="Reset Search" Command="{Binding ClearCommand}"
                         HorizontalAlignment="Center" Margin="0,4,0,0" />
               </StackPanel>

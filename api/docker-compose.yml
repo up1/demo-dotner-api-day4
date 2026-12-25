@@ -11,8 +11,9 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-      # Runs only when the data volume is empty (first start)
+      # Run in name order, only when the data volume is empty (first start)
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/parcel.sql:/docker-entrypoint-initdb.d/parcel.sql:ro
     healthcheck:
       # -h: the temporary server used during init does not listen on TCP
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U demo -d demo"]
@@ -20,5 +21,42 @@ services:
       timeout: 3s
       retries: 30
 
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    extra_hosts:
+      # Docker Desktop has this name built in; Linux needs it
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      # Local use only
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   db-data:
+  prometheus-data:
+  grafana-data:

@@ -8,12 +8,16 @@ namespace Client.ViewModels;
 public partial class ParcelSearchViewModel : ObservableObject
 {
     private readonly IParcelSearch _parcels;
-    private readonly Action _signOut;
+    private readonly string _token;
+    private readonly Action<string?> _signOut;
     private readonly SortColumn[] _columns;
 
     // The query behind the current results. Text typed in the filter boxes is
     // not part of it until the user searches.
     private ParcelQuery _query = new("", "", ParcelSortField.ParcelNo, Descending: false, Page: 1, PageSize: 8);
+
+    // Identifies the latest request, so a slower, older response cannot replace its results
+    private int _loadId;
 
     [ObservableProperty]
     private string? _parcelNo;
@@ -27,8 +31,15 @@ public partial class ParcelSearchViewModel : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<Parcel> _items = [];
 
+    /// <summary>True until the first search, and again after the filters are cleared.</summary>
+    [ObservableProperty]
+    private bool _isPromptVisible;
+
     [ObservableProperty]
     private bool _isEmpty;
+
+    [ObservableProperty]
+    private string? _errorMessage;
 
     [ObservableProperty]
     private string? _sortSummary;
@@ -39,9 +50,10 @@ public partial class ParcelSearchViewModel : ObservableObject
     [ObservableProperty]
     private string? _pageSummary;
 
-    public ParcelSearchViewModel(IParcelSearch parcels, Session session, Action signOut)
+    public ParcelSearchViewModel(IParcelSearch parcels, Session session, Action<string?> signOut)
     {
         _parcels = parcels;
+        _token = session.Token;
         _signOut = signOut;
 
         Username = session.Claims.Username;
@@ -64,8 +76,7 @@ public partial class ParcelSearchViewModel : ObservableObject
             ParcelNoColumn, CadastreMapNoColumn, DistrictColumn, ZoningColumn, AreaColumn, OwnerColumn, UpdatedColumn,
         ];
 
-        // Show the full registry first
-        SearchCommand.Execute(null);
+        ShowPage(_query, ParcelPage.Empty);
     }
 
     public string? Username { get; }
@@ -84,19 +95,34 @@ public partial class ParcelSearchViewModel : ObservableObject
     public ObservableCollection<PageLink> Pages { get; } = [];
 
     [RelayCommand]
-    private Task SearchAsync() => LoadAsync(_query with
+    private async Task SearchAsync()
     {
-        ParcelNo = ParcelNo?.Trim() ?? "",
-        CadastreMapNo = CadastreMapNo?.Trim() ?? "",
-        Page = 1,
-    });
+        var query = _query with
+        {
+            ParcelNo = ParcelNo?.Trim() ?? "",
+            CadastreMapNo = CadastreMapNo?.Trim() ?? "",
+            Page = 1,
+        };
+
+        ErrorMessage = (query.ParcelNo, query.CadastreMapNo) switch
+        {
+            ("", "") => "Enter both a parcel number and a cadastre map number to search.",
+            ("", _) => "Enter a parcel number.",
+            (_, "") => "Enter a cadastre map number.",
+            _ => null,
+        };
+        if (ErrorMessage is null)
+        {
+            await LoadAsync(query);
+        }
+    }
 
     [RelayCommand]
     private Task ClearAsync()
     {
         ParcelNo = null;
         CadastreMapNo = null;
-        return SearchAsync();
+        return LoadAsync(_query with { ParcelNo = "", CadastreMapNo = "", Page = 1 });
     }
 
     [RelayCommand]
@@ -117,23 +143,74 @@ public partial class ParcelSearchViewModel : ObservableObject
     private Task NextPageAsync() => GoToPageAsync(_query.Page + 1);
 
     [RelayCommand]
-    private void SignOut() => _signOut();
+    private void SignOut()
+    {
+        _loadId++; // ignore a response that arrives after signing out
+        _signOut(null);
+    }
 
     private bool HasPreviousPage => _query.Page > 1;
     private bool HasNextPage => _query.Page < Pages.Count;
 
-    partial void OnPageSizeChanged(int value) => _ = LoadAsync(_query with { PageSize = value, Page = 1 });
+    partial void OnPageSizeChanged(int value)
+    {
+        if (value != _query.PageSize)
+        {
+            _ = LoadAsync(_query with { PageSize = value, Page = 1 });
+        }
+    }
 
     private async Task LoadAsync(ParcelQuery query)
     {
-        var result = await _parcels.SearchAsync(query);
+        var loadId = ++_loadId;
+        ErrorMessage = null;
 
-        _query = query;
-        Items = result.Items;
-        IsEmpty = result.Total == 0;
-        UpdateSort();
-        UpdatePaging(result);
+        // Without filters there is nothing to ask the API for; keep the sort and page size for the next search
+        if (!query.HasFilters)
+        {
+            ShowPage(query, ParcelPage.Empty);
+            return;
+        }
+
+        var result = await _parcels.SearchAsync(_token, query);
+        if (loadId != _loadId)
+        {
+            return;
+        }
+
+        if (result.SessionExpired)
+        {
+            _signOut(result.Error);
+        }
+        else if (result.Page is null)
+        {
+            // The previous results stay visible, so the page size must match them again
+            ErrorMessage = result.Error;
+            PageSize = _query.PageSize;
+        }
+        else if (result.Page is { Items.Count: 0, Total: > 0 })
+        {
+            // Parcels were removed since the last search and this page no longer exists
+            await LoadAsync(query with { Page = PageCount(result.Page.Total, query.PageSize) });
+        }
+        else
+        {
+            ShowPage(query, result.Page);
+        }
     }
+
+    private void ShowPage(ParcelQuery query, ParcelPage page)
+    {
+        _query = query;
+        Items = page.Items;
+        IsPromptVisible = !query.HasFilters;
+        IsEmpty = query.HasFilters && page.Total == 0;
+        UpdateSort();
+        UpdatePaging(page);
+    }
+
+    private static int PageCount(int total, int pageSize) =>
+        Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
 
     private void UpdateSort()
     {
@@ -149,7 +226,7 @@ public partial class ParcelSearchViewModel : ObservableObject
 
     private void UpdatePaging(ParcelPage result)
     {
-        var pageCount = Math.Max(1, (int)Math.Ceiling(result.Total / (double)_query.PageSize));
+        var pageCount = PageCount(result.Total, _query.PageSize);
 
         // Existing buttons are kept, so the one just clicked does not lose keyboard focus
         while (Pages.Count > pageCount)

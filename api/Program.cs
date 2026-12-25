@@ -1,4 +1,6 @@
 using Api.Features.Login;
+using Api.Features.SearchParcel;
+using Api.Metrics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,9 +14,17 @@ builder.Services.AddOptions<JwtOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddJwtAuthentication();
+builder.Services.AddSingleton<ParcelRepository>();
 
 var app = builder.Build();
 
+app.UseApiMetrics();
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapLogin();
+app.MapSearchParcel();
+app.MapApiMetrics();
 
 app.Run();

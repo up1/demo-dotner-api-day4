@@ -24,8 +24,9 @@ public partial class MainViewModel : ObservableObject
         ? "Employee Login — CadastrePortal"
         : "Parcel Search — CadastrePortal";
 
-    private LoginViewModel CreateLogin() => new(_auth, ShowParcelSearch);
+    private LoginViewModel CreateLogin(string? message = null) =>
+        new(_auth, ShowParcelSearch) { ErrorMessage = message };
 
     private void ShowParcelSearch(Session session) =>
-        CurrentPage = new ParcelSearchViewModel(_parcels, session, signOut: () => CurrentPage = CreateLogin());
+        CurrentPage = new ParcelSearchViewModel(_parcels, session, signOut: message => CurrentPage = CreateLogin(message));
 }
