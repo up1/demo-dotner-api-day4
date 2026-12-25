@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Client.ViewModels"
+             x:Class="Client.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+  <ScrollViewer>
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24" MaxWidth="1024">
+
+      <!-- System identifier -->
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Width="32" Height="32" CornerRadius="4" Background="{StaticResource PrimaryBrush}">
+          <PathIcon Data="{StaticResource GridOnIcon}" Foreground="{StaticResource OnPrimaryBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+          <TextBlock Classes="title-md" Text="CadastrePortal" />
+          <TextBlock Classes="body-sm muted" Text="Municipal Land Registry" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Grid.Column="2" Padding="8,4" CornerRadius="2" VerticalAlignment="Center"
+                Background="{StaticResource SurfaceContainerLowBrush}"
+                BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+          <TextBlock Classes="label-md muted" Text="Internal Desktop v2.4" />
+        </Border>
+      </Grid>
+
+      <!-- Card -->
+      <Border Grid.Row="1" Width="448" Margin="0,40" Padding="32" CornerRadius="4" VerticalAlignment="Center"
+              Background="{StaticResource SurfaceContainerLowestBrush}"
+              BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+        <StackPanel Spacing="24">
+
+          <StackPanel Spacing="24">
+            <Border Padding="0,0,0,16" BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="headline-lg" Text="Employee Sign In" AutomationProperties.HeadingLevel="1" />
+                <TextBlock Classes="body-md muted"
+                           Text="Sign in with your municipal employee credentials to access parcel records and cadastral maps." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="banner error"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{StaticResource ErrorIcon}" />
+                <TextBlock x:Name="ErrorText" Grid.Column="1" Classes="body-sm"
+                           Text="{Binding ErrorMessage}"
+                           AutomationProperties.LiveSetting="Assertive" />
+              </Grid>
+            </Border>
+
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="4">
+                <Label Target="UsernameBox" Padding="0">
+                  <TextBlock Classes="label-md" Text="Username" />
+                </Label>
+                <TextBox x:Name="UsernameBox" Classes="field"
+                         Text="{Binding Username}"
+                         PlaceholderText="e.g. m.kovalenko"
+                         AutomationProperties.Name="Username"
+                         AutomationProperties.HelpText="Use your assigned registry username" />
+                <TextBlock Classes="body-sm muted" Text="Use your assigned registry username" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <Label Target="PasswordBox" Padding="0">
+                  <TextBlock Classes="label-md" Text="Password" />
+                </Label>
+                <TextBox x:Name="PasswordBox" Classes="field"
+                         Text="{Binding Password}"
+                         PasswordChar="•"
+                         RevealPassword="{Binding IsPasswordVisible}"
+                         PlaceholderText="Enter your password"
+                         Padding="8"
+                         AutomationProperties.Name="Password">
+                  <TextBox.InnerLeftContent>
+                    <PathIcon Data="{StaticResource LockIcon}" Margin="16,0,0,0"
+                              Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                  </TextBox.InnerLeftContent>
+                  <TextBox.InnerRightContent>
+                    <ToggleButton x:Name="ShowPasswordToggle" Classes="icon"
+                                  IsChecked="{Binding IsPasswordVisible}">
+                      <PathIcon />
+                    </ToggleButton>
+                  </TextBox.InnerRightContent>
+                </TextBox>
+              </StackPanel>
+
+              <StackPanel Spacing="8" Margin="0,8,0,0">
+                <Button x:Name="LoginButton" Classes="primary"
+                        Command="{Binding LoginCommand}"
+                        IsDefault="True"
+                        AutomationProperties.Name="Sign in to Portal">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="Sign in to Portal" LineHeight="20" LetterSpacing="0.1" />
+                    <PathIcon Data="{StaticResource ArrowForwardIcon}" />
+                  </StackPanel>
+                </Button>
+                <ProgressBar IsIndeterminate="True" Foreground="{StaticResource PrimaryBrush}"
+                             IsVisible="{Binding LoginCommand.IsRunning}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <Border Padding="0,16,0,0" BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="body-sm muted" Text="Authorized registry staff only" />
+              <TextBlock Grid.Column="1" Classes="mono-sm muted" Text="AUTH-SSO-04" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Footer -->
+      <Border Grid.Row="2" Padding="0,16,0,0" BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="body-sm muted" Text="Department of Land Records &amp; Cadastre" />
+          <TextBlock Grid.Column="1" Classes="body-sm muted" Text="IT Helpdesk Ext. 4410" />
+        </Grid>
+      </Border>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

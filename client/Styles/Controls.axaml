@@ -1,0 +1,266 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Typography -->
+  <Style Selector="TextBlock.headline-lg">
+    <Setter Property="FontFamily" Value="{StaticResource HeadlineFont}" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="LineHeight" Value="30" />
+    <Setter Property="LetterSpacing" Value="-0.25" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.title-md">
+    <Setter Property="FontFamily" Value="{StaticResource HeadlineFont}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.body-md">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.body-sm">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.label-md">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0.3" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.mono-md">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBlock.mono-sm">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+  </Style>
+
+  <Style Selector="PathIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+
+  <!-- Status banners -->
+  <Style Selector="Border.banner">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.banner PathIcon">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="0,1,8,0" />
+  </Style>
+  <Style Selector="Border.banner.error">
+    <Setter Property="Background" Value="{StaticResource ErrorContainerBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource ErrorBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource OnErrorContainerBrush}" />
+  </Style>
+  <Style Selector="Border.banner.error PathIcon">
+    <Setter Property="Foreground" Value="{StaticResource OnErrorContainerBrush}" />
+  </Style>
+
+  <!-- Input fields. Template parts are styled because the Fluent theme sets its
+       hover and focus colors there. -->
+  <Style Selector="TextBox.field">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{StaticResource OnSurfaceVariantBrush}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource PrimaryBrush}" />
+
+    <Style Selector="^ /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource SurfaceContainerLowestBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_Placeholder">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource SurfaceContainerLowestBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+    </Style>
+    <Style Selector="^:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource SurfaceContainerLowestBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </Style>
+
+  <Style Selector="TextBox.field.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+
+  <!-- Buttons -->
+  <Style Selector="Button.primary, Button.secondary">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.primary PathIcon">
+    <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource PrimaryContainerBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.primary:disabled">
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceContainerLowestBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+  </Style>
+  <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceContainerLowBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+  </Style>
+
+  <Style Selector="Button.small">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LetterSpacing" Value="0.3" />
+  </Style>
+
+  <!-- Pagination buttons -->
+  <Style Selector="Button.page">
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="Button.page:disabled">
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+  <Style Selector="Button.page:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceContainerHighBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+  </Style>
+  <Style Selector="Button.page.current /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+  </Style>
+
+  <!-- Sortable column headers -->
+  <Style Selector="Button.sort">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector="^ PathIcon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Data" Value="{StaticResource UnfoldMoreIcon}" />
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+    </Style>
+    <Style Selector="^:pointerover PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+    </Style>
+    <Style Selector="^.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="^.active PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="^.active PathIcon">
+      <Setter Property="Data" Value="{StaticResource ArrowUpwardIcon}" />
+    </Style>
+    <Style Selector="^.active.descending PathIcon">
+      <Setter Property="Data" Value="{StaticResource ArrowDownwardIcon}" />
+    </Style>
+  </Style>
+
+  <!-- Parcel table rows -->
+  <Style Selector="Border.row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.row:pointerover">
+    <Setter Property="Background" Value="{StaticResource SurfaceContainerLowBrush}" />
+  </Style>
+  <Style Selector="Border.row TextBlock">
+    <Setter Property="Margin" Value="16,8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Show/hide password toggle -->
+  <Style Selector="ToggleButton.icon">
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="AutomationProperties.Name" Value="Show password" />
+    <Setter Property="ToolTip.Tip" Value="Show password" />
+
+    <Style Selector="^:checked">
+      <Setter Property="AutomationProperties.Name" Value="Hide password" />
+      <Setter Property="ToolTip.Tip" Value="Hide password" />
+    </Style>
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^ PathIcon">
+      <Setter Property="Data" Value="{StaticResource VisibilityIcon}" />
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector="^:checked PathIcon">
+      <Setter Property="Data" Value="{StaticResource VisibilityOffIcon}" />
+    </Style>
+    <Style Selector="^:pointerover PathIcon">
+      <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+    </Style>
+  </Style>
+</Styles>

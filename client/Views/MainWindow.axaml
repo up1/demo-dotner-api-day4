@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Client.ViewModels"
+        xmlns:views="using:Client.Views"
+        x:Class="Client.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding Title}"
+        Width="1280" Height="860"
+        MinWidth="840" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceBrush}"
+        Foreground="{StaticResource OnSurfaceBrush}"
+        FontFamily="{StaticResource BodyFont}">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:LoginViewModel">
+      <views:LoginView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ParcelSearchViewModel">
+      <views:ParcelSearchView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <ContentControl Content="{Binding CurrentPage}"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+</Window>

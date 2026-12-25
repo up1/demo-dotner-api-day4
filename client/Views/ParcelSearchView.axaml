@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Client.ViewModels"
+             xmlns:s="using:Client.Services"
+             xmlns:views="using:Client.Views"
+             x:Class="Client.Views.ParcelSearchView"
+             x:DataType="vm:ParcelSearchViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:SortColumn">
+      <Button Classes="sort"
+              Classes.active="{Binding IsActive}"
+              Classes.descending="{Binding IsDescending}"
+              Command="{Binding SortCommand}"
+              CommandParameter="{Binding}"
+              AutomationProperties.Name="{Binding AccessibleName}">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Classes="label-md" Text="{Binding Label}" />
+          <PathIcon />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <!-- Top bar -->
+    <Border DockPanel.Dock="Top" Padding="24,8"
+            Background="{StaticResource SurfaceContainerLowestBrush}"
+            BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" MaxWidth="1232">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Width="32" Height="32" CornerRadius="4" Background="{StaticResource PrimaryBrush}">
+              <PathIcon Data="{StaticResource GridOnIcon}" Foreground="{StaticResource OnPrimaryBrush}" />
+            </Border>
+            <TextBlock Classes="title-md" Text="CadastrePortal" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Width="1" Height="16" Background="{StaticResource OutlineVariantBrush}" />
+          <Border Padding="8,4" CornerRadius="2" VerticalAlignment="Center"
+                  Background="{StaticResource SecondaryContainerBrush}">
+            <TextBlock Classes="label-md" Text="Parcel Registry" Foreground="{StaticResource PrimaryBrush}" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16">
+          <Border Padding="8,4" CornerRadius="4" VerticalAlignment="Center"
+                  Background="{StaticResource SurfaceContainerLowBrush}"
+                  BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource BadgeIcon}" Foreground="{StaticResource PrimaryBrush}" />
+              <TextBlock Classes="label-md" Text="{Binding Username}" VerticalAlignment="Center" />
+              <TextBlock Classes="body-sm muted" Text="{Binding Access}" />
+            </StackPanel>
+          </Border>
+          <Button x:Name="SignOutButton" Classes="secondary small" Command="{Binding SignOutCommand}"
+                  AutomationProperties.Name="Sign Out">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <PathIcon Data="{StaticResource LogoutIcon}" Width="14" Height="14" />
+              <TextBlock Text="Sign Out" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer>
+      <StackPanel Margin="24" Spacing="24" MaxWidth="1232">
+
+        <!-- Page title -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="headline-lg" Text="Parcel Search" AutomationProperties.HeadingLevel="1" />
+            <TextBlock Classes="body-md muted" MaxWidth="520" HorizontalAlignment="Left"
+                       Text="Query municipal land parcels by parcel number and cadastral map reference, sort any column, and page through results." />
+          </StackPanel>
+          <Border Grid.Column="1" Padding="8,4" CornerRadius="4" VerticalAlignment="Bottom"
+                  Background="{StaticResource SurfaceContainerLowBrush}"
+                  BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+            <TextBlock x:Name="SortSummaryText" Classes="label-md muted" Text="{Binding SortSummary}" />
+          </Border>
+        </Grid>
+
+        <!-- Filters -->
+        <Border Padding="16" CornerRadius="4"
+                Background="{StaticResource SurfaceContainerLowestBrush}"
+                BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+          <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="4">
+              <Label Target="ParcelNoBox" Padding="0">
+                <TextBlock Classes="label-md">Parcel No. (<Run FontFamily="{StaticResource MonoFont}" Text="parcel_no" />)</TextBlock>
+              </Label>
+              <TextBox x:Name="ParcelNoBox" Classes="field mono"
+                       Text="{Binding ParcelNo}"
+                       PlaceholderText="e.g. P-204-8812"
+                       AutomationProperties.Name="Parcel No.">
+                <TextBox.InnerLeftContent>
+                  <PathIcon Data="{StaticResource TagIcon}" Margin="16,0,0,0"
+                            Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="4">
+              <Label Target="CadastreMapNoBox" Padding="0">
+                <TextBlock Classes="label-md">Cadastre Map No. (<Run FontFamily="{StaticResource MonoFont}" Text="cadastremap_no" />)</TextBlock>
+              </Label>
+              <TextBox x:Name="CadastreMapNoBox" Classes="field mono"
+                       Text="{Binding CadastreMapNo}"
+                       PlaceholderText="e.g. CM-14B"
+                       AutomationProperties.Name="Cadastre Map No.">
+                <TextBox.InnerLeftContent>
+                  <PathIcon Data="{StaticResource MapIcon}" Margin="16,0,0,0"
+                            Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+              <Button x:Name="ClearButton" Classes="secondary" Content="Clear Filters" Command="{Binding ClearCommand}" />
+              <Button x:Name="SearchButton" Classes="primary" Command="{Binding SearchCommand}" IsDefault="True"
+                      AutomationProperties.Name="Search Parcels">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource SearchIcon}" />
+                  <TextBlock Text="Search Parcels" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Results -->
+        <Border CornerRadius="4" ClipToBounds="True"
+                Background="{StaticResource SurfaceContainerLowestBrush}"
+                BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="1">
+          <StackPanel>
+            <Border Padding="16,8" Background="{StaticResource SurfaceContainerLowBrush}"
+                    BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="RangeSummaryText" Classes="label-md" VerticalAlignment="Center"
+                           Text="{Binding RangeSummary}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="body-sm muted" Text="Rows per page" VerticalAlignment="Center" />
+                  <ComboBox x:Name="PageSizeBox" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}"
+                            MinHeight="28" Padding="8,2,0,2" FontSize="13" CornerRadius="4"
+                            Background="{StaticResource SurfaceContainerLowestBrush}"
+                            BorderBrush="{StaticResource OutlineVariantBrush}"
+                            AutomationProperties.Name="Rows per page" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Fills the card, and scrolls sideways when the window is too narrow -->
+            <ScrollViewer x:Name="TableScroll"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <StackPanel Width="{Binding #TableScroll.Viewport.Width}" MinWidth="1150">
+                <!-- Header and row column definitions must match -->
+                <Border Background="{StaticResource SurfaceContainerLowBrush}"
+                        BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="125,160,1.1*,1.1*,95,115,1.4*,115">
+                    <ContentControl Margin="16,8" Content="{Binding ParcelNoColumn}" />
+                    <ContentControl Grid.Column="1" Margin="16,8" Content="{Binding CadastreMapNoColumn}" />
+                    <ContentControl Grid.Column="2" Margin="16,8" Content="{Binding DistrictColumn}" />
+                    <TextBlock Grid.Column="3" Margin="16,8" Classes="label-md muted" Text="Street Address"
+                               VerticalAlignment="Center" />
+                    <ContentControl Grid.Column="4" Margin="16,8" Content="{Binding ZoningColumn}" />
+                    <ContentControl Grid.Column="5" Margin="16,8" Content="{Binding AreaColumn}" HorizontalAlignment="Right" />
+                    <ContentControl Grid.Column="6" Margin="16,8" Content="{Binding OwnerColumn}" />
+                    <ContentControl Grid.Column="7" Margin="16,8" Content="{Binding UpdatedColumn}" HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+
+                <ItemsControl x:Name="ParcelRows" ItemsSource="{Binding Items}" AutomationProperties.Name="Parcel search results">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="s:Parcel">
+                      <Border Classes="row">
+                        <Grid ColumnDefinitions="125,160,1.1*,1.1*,95,115,1.4*,115">
+                          <TextBlock Classes="mono-md" Text="{Binding ParcelNo}" Foreground="{StaticResource PrimaryBrush}" />
+                          <TextBlock Grid.Column="1" Classes="mono-md" Text="{Binding CadastreMapNo}" />
+                          <TextBlock Grid.Column="2" Classes="body-md" Text="{Binding District}" />
+                          <TextBlock Grid.Column="3" Classes="body-md" Text="{Binding Address}" />
+                          <Border Grid.Column="4" Margin="16,8" CornerRadius="2"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  Background="{StaticResource SecondaryContainerBrush}">
+                            <TextBlock Classes="label-md" Margin="8,4" Text="{Binding Zoning}"
+                                       Foreground="{StaticResource OnSecondaryContainerBrush}" />
+                          </Border>
+                          <TextBlock Grid.Column="5" Classes="body-md" HorizontalAlignment="Right"
+                                     Text="{Binding AreaSqm, Converter={x:Static views:ParcelFormat.Area}}" />
+                          <TextBlock Grid.Column="6" Classes="body-md" Text="{Binding Owner}" />
+                          <TextBlock Grid.Column="7" Classes="body-sm muted" HorizontalAlignment="Right"
+                                     Text="{Binding Updated, Converter={x:Static views:ParcelFormat.Date}}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Empty state -->
+            <Border x:Name="EmptyState" IsVisible="{Binding IsEmpty}" Padding="24,40"
+                    BorderBrush="{StaticResource OutlineVariantBrush}" BorderThickness="0,0,0,1">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <PathIcon Data="{StaticResource SearchOffIcon}" Width="24" Height="24"
+                          Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                <TextBlock Classes="title-md" Text="No matching parcels found" HorizontalAlignment="Center" />
+                <TextBlock Classes="body-sm muted" TextAlignment="Center" MaxWidth="480"
+                           Text="Adjust your parcel_no or cadastremap_no query, or clear all filters to view the full registry." />
+                <Button Classes="secondary small" Content="Reset Search" Command="{Binding ClearCommand}"
+                        HorizontalAlignment="Center" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+
+            <!-- Pagination -->
+            <Border Padding="16,8" Background="{StaticResource SurfaceContainerLowBrush}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="PageSummaryText" Classes="body-sm muted" Text="{Binding PageSummary}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                  <Button x:Name="PreviousButton" Classes="secondary small page" Content="Previous" Command="{Binding PreviousPageCommand}" />
+                  <ItemsControl x:Name="PageLinks" ItemsSource="{Binding Pages}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:PageLink">
+                        <Button Classes="secondary small page" Classes.current="{Binding IsCurrent}"
+                                Content="{Binding Number}"
+                                Command="{Binding GoToPageCommand}" CommandParameter="{Binding Number}"
+                                AutomationProperties.Name="{Binding AccessibleName}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button x:Name="NextButton" Classes="secondary small page" Content="Next" Command="{Binding NextPageCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
